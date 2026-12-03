@@ -240,8 +240,3 @@ python tools/make_slides.py     # gera slides.pptx e exporta slides.pdf
 2. Documentação do `transformers` — <https://huggingface.co/docs/transformers>
 3. `HuggingFaceTB/SmolLM2-360M-Instruct` — <https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct>
 4. `Qwen/Qwen2.5-0.5B-Instruct` — <https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct>
-5. ALLAL, L. B. et al. *SmolLM2: When Smol Goes Big — Data-Centric Training of a Small
-   Language Model*. 2024. <https://arxiv.org/abs/2502.02737>
-6. QWEN TEAM. *Qwen2.5 Technical Report*. 2024. <https://arxiv.org/abs/2412.15115>
-7. Chat templating — <https://huggingface.co/docs/transformers/chat_templating>
-8. WOLF, T. et al. *Transformers: State-of-the-Art Natural Language Processing*. EMNLP 2020.
