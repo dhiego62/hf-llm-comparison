@@ -541,7 +541,7 @@ code(r'''saida = {
 }
 (RESULTS / "resumo.json").write_text(json.dumps(saida, ensure_ascii=False, indent=2), encoding="utf-8")
 df.drop(columns=["resposta"]).to_csv(RESULTS / "detalhado.csv", index=False, encoding="utf-8")
-print("salvo em", RESULTS.resolve())''')
+print("resultados salvos em", RESULTS)''')
 
 md(r"""## Referências
 

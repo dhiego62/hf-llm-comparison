@@ -18,6 +18,8 @@ extração de informação.
 
 📓 [`notebook.ipynb`](notebook.ipynb) · 📊 [`slides.pdf`](slides.pdf) · 📁 [`results/`](results)
 
+![Prévia da apresentação](docs/preview.png)
+
 ---
 
 ## Sumário
@@ -122,6 +124,19 @@ português costuma pedir:
 **Ambiente:** `transformers` 5.25, PyTorch 2.15 (build CPU), `float32`, 12 tarefas × 2
 modelos = 24 gerações.
 
+### O que está no notebook
+
+| Seção | Conteúdo |
+|---|---|
+| 1–2 | problema, motivação e modelos escolhidos |
+| 3 | setup do ambiente e detecção de dispositivo |
+| 4 | os 12 casos de teste (prompt, resposta esperada, tipo de corretor) |
+| 5 | corretores determinísticos + testes de sanidade |
+| 6 | funções de carga, geração e medição |
+| 7 | execução das 24 gerações (log com acerto, latência e tokens) |
+| 8 | resultados: tabela-resumo, gráficos e respostas que falharam |
+| 9 | conclusão, limitações e próximos passos |
+
 ## 5. Resultados
 
 Execução em **CPU** · PyTorch 2.15.0+cpu · decodificação gulosa · 12 tarefas.
@@ -187,9 +202,12 @@ python tools/make_slides.py     # gera slides.pptx e exporta slides.pdf
 │   ├── detalhado.csv       # uma linha por tarefa executada
 │   ├── acuracia_por_categoria.png
 │   └── custo_computacional.png
+├── docs/
+│   └── preview.png         # prévia dos 3 slides usada no README
 ├── tools/
 │   ├── build_notebook.py   # gera o notebook a partir das células
 │   ├── make_slides.py      # gera o .pptx e exporta o .pdf
+│   ├── make_preview.py     # gera a imagem de prévia dos slides
 │   └── update_readme.py    # atualiza a seção de resultados deste README
 └── requirements.txt
 ```
