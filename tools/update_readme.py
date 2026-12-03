@@ -12,8 +12,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 README = RAIZ / "README.md"
 RESUMO = RAIZ / "results" / "resumo.json"
 
-INICIO = "## 4. Resultados"
-FIM = "## 5. Estrutura do repositório"
+INICIO = "## 5. Resultados"
+FIM = "## 6. Como reproduzir"
 
 
 def nome_curto(model_id: str) -> str:
@@ -44,11 +44,36 @@ def gerar(dados) -> str:
 
     linhas += [
         "",
-        f"**Leitura dos números.** `{nome_curto(topo['modelo'])}` acertou "
-        f"{topo['acuracia']*100:.0f}% das tarefas contra {base['acuracia']*100:.0f}% do "
-        f"`{nome_curto(base['modelo'])}` — uma diferença de "
+        "**Leitura dos números.** "
+        f"`{nome_curto(topo['modelo'])}` acertou {topo['acuracia']*100:.0f}% das tarefas contra "
+        f"{base['acuracia']*100:.0f}% do `{nome_curto(base['modelo'])}` — uma diferença de "
         f"{(topo['acuracia'] - base['acuracia'])*100:+.0f} pontos percentuais, ao custo de "
         f"{topo['latencia_media_s']:.2f} s vs {base['latencia_media_s']:.2f} s por resposta.",
+        "",
+        "### Acurácia por categoria",
+        "",
+    ]
+
+    pc = dados["por_categoria"]
+    modelos = [r["modelo"] for r in resumo]
+    categorias = list(pc[modelos[0]])
+    linhas.append("| Categoria | " + " | ".join(f"`{nome_curto(m)}`" for m in modelos) + " |")
+    linhas.append("|---|" + "---|" * len(modelos))
+    for categoria in categorias:
+        linhas.append(
+            f"| {categoria} | " + " | ".join(f"{pc[m][categoria]:.0f}%" for m in modelos) + " |"
+        )
+
+    m_a, m_b = modelos[0], modelos[1]
+    empates = [c for c in categorias if pc[m_a][c] == 100 and pc[m_b][c] == 100]
+    gap = max(categorias, key=lambda c: abs(pc[m_a][c] - pc[m_b][c]))
+
+    linhas += [
+        "",
+        f"**Onde os dois empatam:** {', '.join(c.lower() for c in empates) or 'nenhuma categoria'} "
+        "(100% para os dois). "
+        f"**Onde a diferença aparece:** {gap.lower()} "
+        f"({pc[m_a][gap]:.0f}% vs {pc[m_b][gap]:.0f}%).",
         "",
         "![Acurácia por categoria](results/acuracia_por_categoria.png)",
         "",

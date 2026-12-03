@@ -1,74 +1,128 @@
-# Comparando LLMs abertos do HuggingFace para português em hardware modesto
+# Comparando LLMs abertos do HuggingFace para português
 
-Atividade da **Semana #10 — HuggingFace** · Tópico: **Comparação de Modelos**
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.15-EE4C2C?logo=pytorch&logoColor=white)
+![Transformers](https://img.shields.io/badge/Transformers-5.25-FFD21E?logo=huggingface&logoColor=black)
+![Status](https://img.shields.io/badge/status-conclu%C3%ADdo-2ea44f)
 
-Um harness de avaliação em Python que baixa dois LLMs *instruct* direto do
-[HuggingFace Hub](https://huggingface.co/models), roda 12 tarefas em português e compara
-**qualidade × custo computacional** em um notebook comum (execução em CPU, com o orçamento de
-4 GB de VRAM como referência de projeto).
+> **Pergunta do projeto:** qual LLM aberto do HuggingFace entrega o melhor equilíbrio entre
+> qualidade em português e custo computacional em um notebook comum?
+
+Um harness de avaliação em Python que baixa dois modelos *instruct* direto do
+[HuggingFace Hub](https://huggingface.co/models), roda **12 tarefas em pt-BR**, corrige as
+respostas com regras determinísticas e mede **acurácia, latência e throughput**.
+
+**Resultado em uma linha:** o `Qwen2.5-0.5B` acerta **67%** das tarefas contra **42%** do
+`SmolLM2-360M`, custando ~2× mais tempo por resposta — mas os dois empatam em 100% na
+extração de informação.
+
+📓 [`notebook.ipynb`](notebook.ipynb) · 📊 [`slides.pdf`](slides.pdf) · 📁 [`results/`](results)
+
+---
+
+## Sumário
+
+- [1. Sobre o projeto](#1-sobre-o-projeto)
+- [2. O problema](#2-o-problema)
+- [3. A solução](#3-a-solução)
+- [4. Metodologia](#4-metodologia)
+- [5. Resultados](#5-resultados)
+- [6. Como reproduzir](#6-como-reproduzir)
+- [7. Estrutura do repositório](#7-estrutura-do-repositório)
+- [8. Limitações e próximos passos](#8-limitações-e-próximos-passos)
+- [9. Integrantes](#9-integrantes)
+- [10. Referências](#10-referências)
+
+## 1. Sobre o projeto
+
+Trabalho da **Atividade Semana #10 (Sala e Laboratório)** da disciplina de Inteligência
+Artificial, cujo tema é a plataforma [HuggingFace](https://huggingface.co/).
+
+O tópico escolhido foi **Comparação de Modelos**. Em vez de comparar "no achismo" ou repetir
+benchmarks genéricos, o projeto constrói um pequeno *benchmark harness* — o mesmo tipo de
+ferramenta usada na prática para decidir qual modelo colocar em produção — e o aplica a duas
+alternativas que cabem em hardware de estudante.
 
 | | |
 |---|---|
-| **Modelos** | `HuggingFaceTB/SmolLM2-360M-Instruct` · `Qwen/Qwen2.5-0.5B-Instruct` |
-| **Tarefas** | 12 prompts em pt-BR (aritmética, classificação, extração, formato) |
-| **Métricas** | acurácia, latência, tokens/s, memória |
+| **Modelos** | [`Qwen/Qwen2.5-0.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) · [`HuggingFaceTB/SmolLM2-360M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) |
+| **Tarefas** | 12 prompts em pt-BR, em 4 categorias |
+| **Métricas** | acurácia, latência, tokens/s, memória dos pesos |
 | **Stack** | `transformers`, `torch`, `pandas`, `matplotlib` |
-| **Entregáveis** | [`notebook.ipynb`](notebook.ipynb) · [`slides.pdf`](slides.pdf) |
+| **Hardware da execução** | CPU (notebook com GPU de 4 GB como referência de projeto) |
 
-## Integrantes
+## 2. O problema
 
-- Dhiego Ferreira dos Santos — atividade individual
-
-## 1. O problema
-
-O HuggingFace Hub reúne centenas de modelos abertos, mas a pergunta prática de quem vai
-construir uma aplicação em português não é "qual é o melhor modelo do mundo?" e sim:
+O Hub reúne centenas de modelos abertos, mas a pergunta prática de quem vai construir uma
+aplicação em português não é *"qual é o melhor modelo do mundo?"* e sim:
 
 > **Qual modelo entrega o melhor equilíbrio entre qualidade em português e custo
 > computacional no hardware que eu tenho?**
 
-Benchmarks públicos (MMLU, GSM8K) medem modelos grandes, em inglês, em clusters — não ajudam
-quem tem um notebook. Sem medir o desempenho **nas tarefas do próprio domínio**, a escolha
-vira achismo.
+Benchmarks públicos como MMLU e GSM8K não respondem isso: medem modelos grandes, em inglês,
+rodando em clusters. Quem tem um notebook precisa de outra resposta — e, sem medir o
+desempenho **nas tarefas do próprio domínio**, a escolha vira achismo (ou marketing).
 
-## 2. A solução
+Três perguntas guiam o experimento:
 
-Um notebook reprodutível que:
+1. A diferença de tamanho (362 M vs 494 M de parâmetros) se traduz em diferença de acerto?
+2. Qual é o preço dessa diferença em latência e throughput?
+3. Em **quais tipos de tarefa** cada modelo ganha ou perde?
 
-1. baixa dois LLMs abertos (< 1 B de parâmetros) do Hub com `transformers`;
-2. monta o prompt com o *chat template* de cada modelo e gera com decodificação gulosa
-   (`do_sample=False`), garantindo repetibilidade;
-3. corrige as 12 respostas com **regras determinísticas** — sem "juiz LLM", portanto sem
-   custo por token e sem viés de avaliação;
-4. mede acurácia, latência, throughput e memória;
-5. gera as tabelas e os gráficos usados nos slides.
+## 3. A solução
 
-```
-HuggingFace Hub  →  transformers + torch  →  12 tarefas pt-BR  →  corretores  →  métricas
-```
+Um notebook reprodutível que executa o ciclo completo de avaliação:
 
-## 3. Como executar
-
-```bash
-git clone <url-do-repositorio>
-cd hf-llm-comparison
-
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # Linux/macOS
-
-pip install -r requirements.txt
-jupyter notebook notebook.ipynb
+```mermaid
+flowchart LR
+    A[HuggingFace Hub] -->|from_pretrained| B[tokenizer + modelo]
+    B --> C[12 tarefas em pt-BR]
+    C --> D[generate<br/>guloso]
+    D --> E[corretores<br/>determinísticos]
+    E --> F[métricas]
+    F --> G[results/resumo.json]
+    F --> H[gráficos]
+    H --> I[slides.pdf]
 ```
 
-Na primeira execução o Hub baixa ~1,7 GB de pesos para o cache local (`~/.cache/huggingface`).
-Tempo total: ~10 min em CPU, ~3 min em GPU. Para regerar os slides:
+Decisões de projeto que tornam o resultado confiável:
 
-```bash
-python tools/make_slides.py
-```
+- **Sem juiz-LLM.** A correção é feita por regras (`número esperado`, `rótulo presente`,
+  `JSON válido`, `limite de palavras`). Isso elimina custo por token, viés de autoavaliação e
+  não-determinismo.
+- **Decodificação gulosa** (`do_sample=False`) e `seed=42`: qualquer pessoa que rodar o
+  notebook obtém os mesmos textos.
+- **Chat template nativo** de cada modelo — cada um recebe o prompt no formato para o qual
+  foi treinado, sem gambiarra de prompt.
+- **Medição separada de qualidade e custo**: acurácia não diz nada se o modelo leva 15 s por
+  resposta no hardware alvo.
 
-## 4. Resultados
+## 4. Metodologia
+
+**Tarefas (12).** Quatro categorias, três casos cada, cobrindo o que uma aplicação em
+português costuma pedir:
+
+| Categoria | O que mede | Como é corrigido |
+|---|---|---|
+| Aritmética | raciocínio com números | o número esperado aparece na resposta |
+| Classificação | sentimento (positivo/negativo/neutro) | o rótulo esperado aparece |
+| Extração | entidades e valores em texto | todos os campos esperados aparecem |
+| Formato | obediência a instruções | JSON válido / limite de palavras / nº de linhas |
+
+**Métricas coletadas**
+
+| Métrica | Como é obtida |
+|---|---|
+| Acurácia | proporção de tarefas corrigidas como certas (0–100%) |
+| Latência | tempo de `generate()` por tarefa, em segundos |
+| Throughput | tokens gerados ÷ tempo de geração (tokens/s) |
+| Memória | `get_memory_footprint()` dos pesos, em GB |
+| Carga | tempo de `from_pretrained()` até o modelo pronto |
+
+**Ambiente:** `transformers` 5.25, PyTorch 2.15 (build CPU), `float32`, 12 tarefas × 2
+modelos = 24 gerações.
+
+## 5. Resultados
 
 Execução em **CPU** · PyTorch 2.15.0+cpu · decodificação gulosa · 12 tarefas.
 
@@ -79,13 +133,49 @@ Execução em **CPU** · PyTorch 2.15.0+cpu · decodificação gulosa · 12 tare
 
 **Leitura dos números.** `Qwen2.5-0.5B` acertou 67% das tarefas contra 42% do `SmolLM2-360M` — uma diferença de +25 pontos percentuais, ao custo de 2.11 s vs 4.33 s por resposta.
 
+### Acurácia por categoria
+
+| Categoria | `Qwen2.5-0.5B` | `SmolLM2-360M` |
+|---|---|---|
+| Aritmética | 33% | 0% |
+| Classificação | 67% | 33% |
+| Extração | 100% | 100% |
+| Formato | 67% | 33% |
+
+**Onde os dois empatam:** extração (100% para os dois). **Onde a diferença aparece:** classificação (67% vs 33%).
+
 ![Acurácia por categoria](results/acuracia_por_categoria.png)
 
 ![Custo computacional](results/custo_computacional.png)
 
 As falhas se concentram nas categorias de **aritmética** e **formato** — as mais sensíveis a *prompt*. O detalhamento por tarefa (com a resposta de cada modelo) está em [`notebook.ipynb`](notebook.ipynb), seção 8.4, e em [`results/detalhado.csv`](results/detalhado.csv).
 
-## 5. Estrutura do repositório
+## 6. Como reproduzir
+
+```bash
+git clone https://github.com/dhiego62/hf-llm-comparison.git
+cd hf-llm-comparison
+
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # Linux/macOS
+
+pip install -r requirements.txt
+jupyter notebook notebook.ipynb
+```
+
+Na primeira execução o Hub baixa ~1,7 GB de pesos para `~/.cache/huggingface`.
+Tempo total: ~10 min em CPU, ~3 min em GPU. Para regerar a apresentação:
+
+```bash
+python tools/make_slides.py     # gera slides.pptx e exporta slides.pdf
+```
+
+> **Nota:** o notebook detecta GPU automaticamente (`cuda` se disponível). Os números deste
+> README foram obtidos em CPU; em GPU a acurácia é a mesma (decodificação gulosa), mas a
+> latência cai bastante.
+
+## 7. Estrutura do repositório
 
 ```
 .
@@ -95,24 +185,38 @@ As falhas se concentram nas categorias de **aritmética** e **formato** — as m
 ├── results/
 │   ├── resumo.json         # métricas agregadas por modelo
 │   ├── detalhado.csv       # uma linha por tarefa executada
-│   └── *.png               # gráficos gerados pelo notebook
+│   ├── acuracia_por_categoria.png
+│   └── custo_computacional.png
 ├── tools/
 │   ├── build_notebook.py   # gera o notebook a partir das células
 │   ├── make_slides.py      # gera o .pptx e exporta o .pdf
-│   └── update_readme.py    # atualiza a seção de resultados do README
+│   └── update_readme.py    # atualiza a seção de resultados deste README
 └── requirements.txt
 ```
 
-## 6. Limitações
+## 8. Limitações e próximos passos
+
+**Limitações**
 
 - 12 tarefas medem **tendência**, não superioridade absoluta entre modelos.
-- Os corretores são determinísticos: são justos e reprodutíveis, mas não avaliam fluência
-  nem estilo.
+- Os corretores são determinísticos: justos e reprodutíveis, mas não avaliam fluência,
+  coesão nem estilo.
 - Execução em `float32`; quantização (`bitsandbytes`, GGUF) mudaria latência e memória.
-- Modelos limitados a < 1 B de parâmetros pelo orçamento de hardware do projeto (4 GB de VRAM,
-  execução em CPU).
+- A latência inclui a verbosidade do modelo: quem gera mais tokens demora mais, mesmo com
+  throughput maior — o notebook mostra isso explicitamente na seção 8.3.
 
-## 7. Referências
+**Próximos passos**
+
+- Ampliar o conjunto para ~100 tarefas e adicionar intervalo de confiança.
+- Comparar as versões quantizadas dos mesmos modelos (perda de qualidade por MB economizado).
+- Adicionar um juiz-LLM apenas para fluência, mantendo os corretores determinísticos para
+  conteúdo.
+
+## 9. Integrantes
+
+- **Dhiego Ferreira dos Santos** — atividade individual
+
+## 10. Referências
 
 1. HuggingFace Hub — <https://huggingface.co/>
 2. Documentação do `transformers` — <https://huggingface.co/docs/transformers>
