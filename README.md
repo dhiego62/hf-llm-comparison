@@ -17,11 +17,7 @@ Um harness de avaliação em Python que baixa dois LLMs *instruct* direto do
 
 ## Integrantes
 
-<!-- TODO: preencher com o nome de todos os integrantes do grupo -->
-
-- Nome completo — RA —
-- Nome completo — RA —
-- Nome completo — RA —
+- Dhiego Ferreira dos Santos — atividade individual
 
 ## 1. O problema
 
