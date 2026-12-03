@@ -1,0 +1,15 @@
+# ambiente
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# jupyter
+.ipynb_checkpoints/
+
+# cache de modelos (fica no ~/.cache/huggingface, mas por garantia)
+.cache/
+models/
+
+# saídas intermediárias
+~$*.pptx

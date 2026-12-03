@@ -1,0 +1,42 @@
+{
+  "hardware": {
+    "device": "cpu",
+    "gpu": null,
+    "torch": "2.15.0+cpu"
+  },
+  "resumo": [
+    {
+      "modelo": "Qwen2.5-0.5B-Instruct",
+      "parametros": 494032768,
+      "pesos_mb": 1884.5857,
+      "tempo_carga_s": 3.7741,
+      "acuracia": 0.6667,
+      "latencia_media_s": 2.1082,
+      "tokens_por_s": 7.2534
+    },
+    {
+      "modelo": "SmolLM2-360M-Instruct",
+      "parametros": 361821120,
+      "pesos_mb": 1380.2383,
+      "tempo_carga_s": 5.6647,
+      "acuracia": 0.4167,
+      "latencia_media_s": 4.3284,
+      "tokens_por_s": 10.0768
+    }
+  ],
+  "por_categoria": {
+    "Qwen2.5-0.5B-Instruct": {
+      "Aritmética": 33.3,
+      "Classificação": 66.7,
+      "Extração": 100.0,
+      "Formato": 66.7
+    },
+    "SmolLM2-360M-Instruct": {
+      "Aritmética": 0.0,
+      "Classificação": 33.3,
+      "Extração": 100.0,
+      "Formato": 33.3
+    }
+  },
+  "n_tarefas": 12
+}

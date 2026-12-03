@@ -1,0 +1,25 @@
+modelo,id,categoria,acertou,latencia_s,tokens,tokens_por_s,detalhe
+SmolLM2-360M-Instruct,arq-1,Aritmética,False,15.409383499994874,160,10.383283666089122,"esperado 95; números encontrados [1.0, 37.0, 58.0, 2.0, 1.0, 2.0]"
+SmolLM2-360M-Instruct,arq-2,Aritmética,False,2.316130100050941,24,10.362112214452955,"esperado 15; números encontrados [120.0, 180.0]"
+SmolLM2-360M-Instruct,arq-3,Aritmética,False,1.5794418000150472,17,10.763296247977003,esperado 180; números encontrados [175.0]
+SmolLM2-360M-Instruct,cls-1,Classificação,True,0.6419145001564175,5,7.789199338512579,esperado POSITIVO
+SmolLM2-360M-Instruct,cls-2,Classificação,False,0.6140431999228895,5,8.142749566525437,esperado NEGATIVO
+SmolLM2-360M-Instruct,cls-3,Classificação,False,0.5925441000144929,5,8.438190507470594,esperado NEUTRO
+SmolLM2-360M-Instruct,ext-1,Extração,True,2.8919718000106514,32,11.06511481193632,todos os campos presentes
+SmolLM2-360M-Instruct,ext-2,Extração,True,1.7486934000626206,18,10.293399631608045,todos os campos presentes
+SmolLM2-360M-Instruct,ext-3,Extração,True,2.9838818998541683,33,11.059418940680198,todos os campos presentes
+SmolLM2-360M-Instruct,fmt-1,Formato,True,2.6655629999004304,29,10.879502754608788,JSON válido
+SmolLM2-360M-Instruct,fmt-2,Formato,False,15.123277600156143,160,10.579717190296636,87 palavras (limite 20)
+SmolLM2-360M-Instruct,fmt-3,Formato,False,5.373540899949148,60,11.165821776953033,"3 linha(s): ['1. **Cores Primários: O que Você Entendemos', '2. **Cores Primários: O que Você Entendemos', '3. **Cores Primários: O que Você Entendemos']"
+Qwen2.5-0.5B-Instruct,arq-1,Aritmética,True,2.268114099977538,17,7.495213754973067,"esperado 95; números encontrados [37.0, 58.0, 95.0]"
+Qwen2.5-0.5B-Instruct,arq-2,Aritmética,False,3.810679800109938,29,7.610190706435989,"esperado 15; números encontrados [180.0, 1.0, 18.0]"
+Qwen2.5-0.5B-Instruct,arq-3,Aritmética,False,2.9070368998218328,19,6.535864749829793,esperado 180; números encontrados [198.0]
+Qwen2.5-0.5B-Instruct,cls-1,Classificação,True,0.8202945000957698,4,4.8762974755200705,esperado POSITIVO
+Qwen2.5-0.5B-Instruct,cls-2,Classificação,True,0.7180637000128627,4,5.570536430024729,esperado NEGATIVO
+Qwen2.5-0.5B-Instruct,cls-3,Classificação,False,0.6915549000259489,4,5.784067179409631,esperado NEUTRO
+Qwen2.5-0.5B-Instruct,ext-1,Extração,True,2.3553116999100894,18,7.642300592608241,todos os campos presentes
+Qwen2.5-0.5B-Instruct,ext-2,Extração,True,2.0920839000027627,16,7.647876837051741,todos os campos presentes
+Qwen2.5-0.5B-Instruct,ext-3,Extração,True,2.377547899959609,20,8.412028207860615,todos os campos presentes
+Qwen2.5-0.5B-Instruct,fmt-1,Formato,True,2.630021500168368,23,8.745175656749419,JSON válido
+Qwen2.5-0.5B-Instruct,fmt-2,Formato,True,3.411803500028327,29,8.499903350166333,18 palavras (limite 20)
+Qwen2.5-0.5B-Instruct,fmt-3,Formato,False,1.2162780999206007,10,8.221803879106929,"1 linha(s): ['Branca, Vermelho e Azul']"
